@@ -33,20 +33,20 @@ async def yandex_ai_bot(prompt: str, system_prompt: str) -> str:
 
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
-            responce= await client.post(url,headers=headers,json=data)
-            responce.raise_for_status()
+            response = await client.post(url, headers=headers, json=data)
+            response.raise_for_status()
 
-            result=responce.json()
-            answer=result["result"]["alternatives"][0]["message"]["text"]
+            result = response.json()
+            answer = result["result"]["alternatives"][0]["message"]["text"]
 
             logger.info(f"Yandex ответил {answer[:50]}...")
             return answer
 
     except httpx.TimeoutException:
-        logger.info("⏰ Таймаут при запросе к YandexGPT")
+        logger.warning("⏰ Таймаут при запросе к YandexGPT")
         return "Извините, сервис временно недоступен. Попробуйте позже."
 
     except Exception as e:
-        logger.info(f"❌ Ошибка YandexGPT: {e}")
-        return "Произошла ошибка при обращении к ИИ. Попробуйте позже."   
+        logger.error(f"❌ Ошибка YandexGPT: {e}")
+        return "Произошла ошибка при обращении к ИИ. Попробуйте позже."
             
